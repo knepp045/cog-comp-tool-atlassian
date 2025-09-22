@@ -25,8 +25,16 @@ class Settings(BaseSettings):
     api_keys: tuple[str, ...] | None = None
     authorized_groups: tuple[str, ...] | None = None
 
-    # Confluence
-    confluence_host: str | None = None
+    # OAuth configuration for Bitbucket
+    bitbucket_client_id: str | None = None
+    bitbucket_client_secret: str | None = None
+    bitbucket_authorize_url: str | None = None
+    bitbucket_token_url: str | None = None
+    bitbucket_redirect_uri: str | None = None
+    bitbucket_oauth_scope: str | None = None
+
+    # Bitbucket
+    bitbucket_host: str | None = None
 
     # logging
     log_level: int = logging.INFO  # 20: info, 10: debug
@@ -36,8 +44,14 @@ class Settings(BaseSettings):
         """
         Validator to make sure at least one authentication method is configured
         """
-        if not (m.api_keys or m.authorized_groups):
-            raise ValueError("You have to configure an api key or authorized groups")
+        if not (
+            m.api_keys
+            or m.authorized_groups
+            or (m.bitbucket_client_id and m.bitbucket_client_secret)
+        ):
+            raise ValueError(
+                "You have to configure an api key, authorized groups or OAuth credentials"
+            )
 
         return m
 
